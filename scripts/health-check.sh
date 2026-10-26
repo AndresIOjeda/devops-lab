@@ -1,7 +1,6 @@
-echo "=== DevOps Lab: Health Check ==="
-
-
 #!/usr/bin/env bash
+
+echo "=== DevOps Lab: Health Check ==="
 
 CONTAINER="lab-web"
 URL="http://localhost:8080"
@@ -23,7 +22,7 @@ log() {
 log "=== Iniciando Health Check ==="
 
 # Comprobar el estado del contenedor
-if [ "$(sudo docker inspect -f '{{.State.Running}}' "$CONTAINER" 2>/dev/null)" = "true" ]; then
+if [ "$(docker inspect -f '{{.State.Running}}' "$CONTAINER" 2>/dev/null)" = "true" ]; then
     log "[OK] El contenedor $CONTAINER esta en ejecucion."
 else
     log "[ERROR] El contenedor $CONTAINER no esta en ejecucion."
