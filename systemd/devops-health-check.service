@@ -1,0 +1,9 @@
+[Unit]
+Description=DevOps Lab Health Check
+Wants=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=/home/andres/devops-lab/nginx/scripts/health-check.sh
