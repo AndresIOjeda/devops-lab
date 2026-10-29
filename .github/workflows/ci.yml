@@ -1,0 +1,32 @@
+
+name: DevOps Lab CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate project files
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate Bash syntax
+        run: bash -n scripts/health-check.sh
+
+      - name: Validate Docker Compose
+        run: docker compose -f compose.yaml config --quiet
+
+      - name: Show success message
+        run: echo "All validation checks passed!"
