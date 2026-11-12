@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   validate:
-    name: Validate and test Nginx
+    name: Build and test Nginx image
     runs-on: ubuntu-24.04
 
     steps:
@@ -26,10 +26,13 @@ jobs:
         run: bash -n scripts/health-check.sh
 
       - name: Validate Docker Compose
-        run: docker compose -f compose.yaml config --quiet
+        run: docker compose config --quiet
+
+      - name: Build custom Docker image
+        run: docker compose build
 
       - name: Start Nginx container
-        run: docker compose up -d
+        run: docker compose up -d --no-build
 
       - name: Test HTTP response
         run: |
@@ -48,13 +51,20 @@ jobs:
           grep -F "Mi laboratorio DevOps funciona" \
             /tmp/nginx-response.html
 
+      - name: Show Docker image
+        run: docker image ls devops-lab-web
+
       - name: Show container status
         if: always()
         run: docker compose ps -a
+
+      - name: Show container logs
+        if: always()
+        run: docker compose logs --no-color --tail=50
 
       - name: Cleanup containers
         if: always()
         run: docker compose down
 
       - name: Show success message
-        run: echo "Nginx integration tests passed!"
+        run: echo "Docker image build and integration tests passed!"

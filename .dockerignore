@@ -1,0 +1,10 @@
+.git
+.github
+.gitignore
+logs/
+scripts/
+systemd/
+logrotate/
+README.md
+compose.yaml
+compose.yaml.backup
