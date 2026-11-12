@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   validate:
-    name: Validate project files
+    name: Validate and test Nginx
     runs-on: ubuntu-24.04
 
     steps:
@@ -28,5 +28,33 @@ jobs:
       - name: Validate Docker Compose
         run: docker compose -f compose.yaml config --quiet
 
+      - name: Start Nginx container
+        run: docker compose up -d
+
+      - name: Test HTTP response
+        run: |
+          curl --fail \
+               --silent \
+               --show-error \
+               --retry 10 \
+               --retry-connrefused \
+               --retry-delay 2 \
+               --max-time 5 \
+               http://localhost:8080 \
+               -o /tmp/nginx-response.html
+
+      - name: Verify custom HTML content
+        run: |
+          grep -F "Mi laboratorio DevOps funciona" \
+            /tmp/nginx-response.html
+
+      - name: Show container status
+        if: always()
+        run: docker compose ps -a
+
+      - name: Cleanup containers
+        if: always()
+        run: docker compose down
+
       - name: Show success message
-        run: echo "All validation checks passed!"
+        run: echo "Nginx integration tests passed!"
