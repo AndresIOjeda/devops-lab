@@ -1,0 +1,80 @@
+
+name: Publish Docker Image
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Build, test and publish image
+    runs-on: ubuntu-24.04
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Validate Bash syntax
+        run: bash -n scripts/health-check.sh
+
+      - name: Validate Docker Compose
+        run: docker compose config --quiet
+
+      - name: Build Docker image
+        run: docker compose build
+
+      - name: Start Nginx
+        run: docker compose up -d --no-build
+
+      - name: Test HTTP response
+        run: |
+          curl --fail \
+               --silent \
+               --show-error \
+               --retry 10 \
+               --retry-connrefused \
+               --retry-delay 2 \
+               --max-time 5 \
+               http://localhost:8080 \
+               -o /tmp/nginx-response.html
+
+      - name: Verify HTML content
+        run: |
+          grep -F "Mi laboratorio DevOps funciona" \
+            /tmp/nginx-response.html
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Tag and publish image
+        run: |
+          IMAGE="ghcr.io/andresiojeda/devops-lab-web"
+
+          docker tag devops-lab-web:1.0 "$IMAGE:lab-12"
+          docker tag devops-lab-web:1.0 "$IMAGE:sha-${GITHUB_SHA}"
+
+          docker push "$IMAGE:lab-12"
+          docker push "$IMAGE:sha-${GITHUB_SHA}"
+
+      - name: Show published image
+        run: |
+          docker image ls devops-lab-web
+          docker image ls ghcr.io/andresiojeda/devops-lab-web
+
+      - name: Show container logs
+        if: always()
+        run: docker compose logs --no-color --tail=50
+
+      - name: Cleanup containers
+        if: always()
+        run: docker compose down
