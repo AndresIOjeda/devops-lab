@@ -1,0 +1,8 @@
+
+services:
+  web:
+    image: ghcr.io/andresiojeda/devops-lab-web:lab-12
+    container_name: lab-web
+    ports:
+      - "8080:80"
+    restart: unless-stopped
